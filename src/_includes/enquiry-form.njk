@@ -1,4 +1,4 @@
-<form class="gc-form" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/thanks.html" data-gc-contact-form>
+<form class="gc-form" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/thanks" data-gc-contact-form>
   <input type="hidden" name="form-name" value="contact">
   <p class="hp">
     <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
@@ -23,13 +23,30 @@
     <textarea id="contact-message-{{ fid }}" name="message" required enterkeyhint="send">{% if enquirePrefill %}{{ enquirePrefill }}{% endif %}</textarea>
   </div>
   <button type="submit" class="gc-btn">Send message</button>
+  <p class="error" data-gc-form-error hidden>The message didn’t send. Try again, or <a href="mailto:{{ site.email }}">email Gene</a>.</p>
 </form>
 <script>
   (() => {
     document.querySelectorAll('[data-gc-contact-form]').forEach((form) => {
-      form.addEventListener('submit', () => {
-        const from = form.querySelector('[name="from-path"]')?.value || location.pathname;
-        form.action = '/thanks.html?from=' + encodeURIComponent(from);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const error = form.querySelector('[data-gc-form-error]');
+        const button = form.querySelector('button[type="submit"]');
+        if (error) error.hidden = true;
+        if (button) button.disabled = true;
+        const from = location.pathname + location.search;
+        try {
+          const res = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(new FormData(form)).toString(),
+          });
+          if (!res.ok) throw new Error('submit failed');
+          location.assign('/thanks?from=' + encodeURIComponent(from));
+        } catch {
+          if (button) button.disabled = false;
+          if (error) error.hidden = false;
+        }
       });
     });
   })();
