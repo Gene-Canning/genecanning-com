@@ -36,14 +36,17 @@
         if (honeypot) honeypot.value = '';
         const from = location.pathname + location.search;
         try {
-          const res = await fetch('/__forms.html', {
+          const res = await fetch('/__forms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams(new FormData(form)).toString(),
           });
           const body = await res.text();
-          const isHtml = /<!doctype html|<html[\s>]/i.test(body);
-          if (!res.ok || isHtml) throw new Error('submit failed');
+          const path = new URL(res.url, location.origin).pathname;
+          const empty = body.trim() === '';
+          const onThanks = path === '/thanks' || path === '/thanks.html';
+          const thanksPage = body.includes('Your message reached Gene');
+          if (!res.ok || !(empty || onThanks || thanksPage)) throw new Error('submit failed');
           location.assign('/thanks?from=' + encodeURIComponent(from));
         } catch {
           if (button) button.disabled = false;
