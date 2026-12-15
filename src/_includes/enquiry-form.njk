@@ -1,12 +1,7 @@
 <form class="gc-form" name="contact" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" action="/thanks" data-gc-contact-form>
   <input type="hidden" name="form-name" value="contact">
-  <p class="hp">
-    <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
-  </p>
-  {% if paintingUrl %}
-  <input type="hidden" name="painting-url" value="{{ paintingUrl | absoluteUrl }}">
-  <input type="hidden" name="painting-title" value="{{ paintingTitle }}">
-  {% endif %}
+  <input type="hidden" name="painting-url" value="{% if paintingUrl %}{{ paintingUrl | absoluteUrl }}{% endif %}">
+  <input type="hidden" name="painting-title" value="{% if paintingTitle %}{{ paintingTitle }}{% endif %}">
   <input type="hidden" name="from-path" value="{{ page.url }}">
 
   {% set fid = formId or "main" %}
@@ -23,6 +18,9 @@
     <textarea id="contact-message-{{ fid }}" name="message" required enterkeyhint="send">{% if enquirePrefill %}{{ enquirePrefill }}{% endif %}</textarea>
   </div>
   <button type="submit" class="gc-btn">Send message</button>
+  <p class="hp" hidden>
+    <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+  </p>
   <p class="error" data-gc-form-error hidden>The message didn’t send. Try again, or <a href="mailto:{{ site.email }}">email Gene</a>.</p>
 </form>
 <script>
@@ -34,14 +32,18 @@
         const button = form.querySelector('button[type="submit"]');
         if (error) error.hidden = true;
         if (button) button.disabled = true;
+        const honeypot = form.querySelector('[name="bot-field"]');
+        if (honeypot) honeypot.value = '';
         const from = location.pathname + location.search;
         try {
-          const res = await fetch('/', {
+          const res = await fetch('/__forms.html', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams(new FormData(form)).toString(),
           });
-          if (!res.ok) throw new Error('submit failed');
+          const body = await res.text();
+          const isHtml = /<!doctype html|<html[\s>]/i.test(body);
+          if (!res.ok || isHtml) throw new Error('submit failed');
           location.assign('/thanks?from=' + encodeURIComponent(from));
         } catch {
           if (button) button.disabled = false;

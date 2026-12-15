@@ -540,7 +540,6 @@ h3 { font-size: 24px; margin: 0 0 0.4em; }
   min-height: 48px;
 }
 .gc-form textarea { min-height: 140px; resize: vertical; }
-.gc-form .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
 .gc-form .error {
   font: 16px/1.4 var(--gc-sans);
   color: var(--gc-sold);
