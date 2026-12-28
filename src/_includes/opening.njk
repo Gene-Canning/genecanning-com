@@ -1,0 +1,40 @@
+{# "Pencil to oil" opening of the home page. Needs `home` and `heroAlt`.
+   Styles in assets/opening.css, motion in assets/js/opening.js. #}
+{% set v = site.assetVersion %}
+<section class="opening" data-opening aria-labelledby="welcome-h"
+  data-oil-src="/assets/opening/winter-photo-1600.webp?v={{ v }}"
+  data-oil-src-small="/assets/opening/winter-photo-1100.webp?v={{ v }}"
+  data-mask-src="/assets/opening/stroke-mask.webp?v={{ v }}"
+  data-mask-src-small="/assets/opening/stroke-mask-900.webp?v={{ v }}"
+  data-relief-src="/assets/opening/stroke-relief.webp?v={{ v }}"
+  data-relief-src-small="/assets/opening/stroke-relief-900.webp?v={{ v }}"
+  data-brush-src="/assets/opening/brush.webp?v={{ v }}"
+  data-shadow-src="/assets/opening/brush-shadow.webp?v={{ v }}"
+  data-brush-src-small="/assets/opening/brush-990.webp?v={{ v }}">
+  <noscript><style>.opening__still { opacity: 1; animation: none; }</style></noscript>
+  <div class="opening__view" data-view>
+    <div class="opening__words">
+      <h1 id="welcome-h" class="opening__title">{{ home.openingLine or "Gene Canning" }}</h1>
+    </div>
+
+    <div class="opening__art">
+      <div class="opening__stage" data-stage>
+        <picture>
+          <img class="opening__still" data-still
+            src="/assets/opening/winter-pencil-1600.webp"
+            srcset="/assets/opening/winter-pencil-1100.webp 1100w, /assets/opening/winter-pencil-1600.webp 1600w"
+            sizes="(max-width: 700px) 200vw, (max-width: 1000px) 133vw, 1152px"
+            width="1600" height="800" fetchpriority="high"
+            alt="{{ heroAlt }}">
+        </picture>
+        <canvas data-pencil aria-hidden="true"></canvas>
+        <canvas data-oil aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="opening__brush-shadow" data-brush-shadow aria-hidden="true"><img alt="" width="1070" height="180"></div>
+  <div class="opening__brush" data-brush aria-hidden="true">
+    <img data-brush-img alt="" width="990" height="100">
+    <canvas data-bristles width="244" height="296"></canvas>
+  </div>
+</section>

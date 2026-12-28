@@ -23,6 +23,7 @@ const features = [
   ['[data-gc-frame]', () => import('./frame.js'), 'initFrame'],
   ['[data-gc-events]', () => import('./events.js'), 'initEvents'],
   ['[data-gc-trail]', () => import('./trail-map.js'), 'initTrailMap'],
+  ['[data-opening]', () => import('./opening.js'), 'initOpening'],
 ];
 
 function boot() {

@@ -19,6 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/assets/gc-motion.css?v={{ site.assetVersion }}">
   <link rel="stylesheet" href="/assets/site.css?v={{ site.assetVersion }}">
+  {% if section == "home" %}
+  <link rel="stylesheet" href="/assets/opening.css?v={{ site.assetVersion }}">
+  {% endif %}
   <script type="module" src="/assets/js/gc.js?v={{ site.assetVersion }}"></script>
   {% if schemaJson %}
   <script type="application/ld+json">{{ schemaJson | safe }}</script>

@@ -12,15 +12,9 @@ eleventyComputed:
 {% set heroSrc = hero.file if hero else siteImages.homeHero %}
 {% set heroAlt = hero.alt if hero and hero.alt else siteImages.homeHeroAlt %}
 
-<section class="gc-intro wrap" aria-labelledby="welcome-h">
-  <div class="gc-hero"
-       style="--title-x: {{ siteImages.heroTitleX }}; --title-y: {{ siteImages.heroTitleY }}; --title-size: {{ siteImages.heroTitleSize }}">
-    <figure class="gc-hero-frame gc-hero-frame--home">
-      {% heroPhoto heroSrc, heroAlt %}
-    </figure>
-    <h1 id="welcome-h" class="gc-hero-title">{{ home.openingLine or "Gene Canning" }}</h1>
-  </div>
+{% include "opening.njk" %}
 
+<section class="gc-intro wrap" aria-label="Welcome">
   <div class="gc-intro-row">
     <div class="gc-letter">
       {% for p in home.paragraphs %}

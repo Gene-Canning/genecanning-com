@@ -1,0 +1,179 @@
+/* "Pencil to oil" opening (opening.njk, js/opening.js). Home only. */
+
+/* The photo is framed at the width of the page, as on the hero it replaces.
+   The file is 1600px wide, so filling the window would blow it up and make it soft. */
+.opening {
+  position: relative;
+  overflow-x: clip; /* the brush handle may reach past the frame */
+  padding: 28px var(--gc-gutter) 0;
+}
+
+.opening__view {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  container-type: size;
+  max-width: calc(1200px - 2 * var(--gc-gutter));
+  margin: 0 auto;
+  aspect-ratio: 2 / 1;
+  background: var(--gc-ground);
+}
+
+.opening__art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.opening__stage {
+  position: absolute;
+  inset: 0;
+}
+.opening__stage canvas,
+.opening__still {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The plain drawing stays hidden while the script loads, and appears only if it never does. */
+.opening__still {
+  opacity: 0;
+  animation: opening-still 1ms linear 4s forwards;
+}
+.opening.is-live .opening__still {
+  animation: none;
+  opacity: 0;
+}
+@keyframes opening-still { to { opacity: 1; } }
+@media (scripting: none) {
+  .opening__still {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* A brush in a hand is nearer than anything on the page, so it passes over the words and the letter. */
+.opening__brush,
+.opening__brush-shadow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 990px;
+  height: 100px;
+  transform-origin: 14px 50px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.opening__brush img,
+.opening__brush-shadow img,
+.opening__brush canvas {
+  position: absolute;
+  max-width: none;
+}
+/* The bristles are drawn on their own, so they can bend. */
+.opening__brush img {
+  left: 0;
+  top: 0;
+  width: 990px;
+  height: 100px;
+  clip-path: inset(0 0 0 121px);
+}
+.opening__brush canvas {
+  left: 0;
+  top: -24px;
+  width: 122px;
+  height: 148px;
+}
+.opening__brush-shadow img {
+  left: -40px;
+  top: -40px;
+  width: 1070px;
+  height: 180px;
+}
+
+/* Words, on the blank snow above his cap. */
+.opening__words {
+  position: absolute;
+  z-index: 3;
+  left: 31%;
+  top: clamp(12px, 1.6cqw, 18px);
+  width: 64%;
+}
+.opening__title {
+  margin: 0;
+  letter-spacing: -.015em;
+  color: var(--gc-lake);
+  font: 600 clamp(44px, 5.4cqw, 62px)/1.08 var(--gc-serif);
+  text-wrap: balance;
+}
+
+/* Narrower: words above the photo, and the photo cropped around Gene (x .42). */
+@media (max-width: 1000px) {
+  .opening { padding-top: 0; }
+  .opening__view {
+    container-type: inline-size;
+    aspect-ratio: auto;
+  }
+  .opening__words {
+    position: relative;
+    left: 0;
+    top: 0;
+    width: auto;
+    padding: 20px 0 24px;
+  }
+  .opening__art {
+    position: relative;
+    inset: auto;
+    aspect-ratio: 3 / 2;
+  }
+  .opening__stage {
+    inset: 0 auto 0 -6%;
+    width: 133.334%;
+  }
+}
+@media (max-width: 700px) {
+  .opening__art { aspect-ratio: 1; }
+  .opening__stage {
+    left: -34%;
+    width: 200%;
+  }
+}
+
+/* The letter overlaps the bottom of the photo, as it does on the old hero. */
+.opening + .gc-intro {
+  position: relative;
+  z-index: 1;
+  padding-top: 0;
+}
+
+/* Print: just the words and the drawing. !important beats the script's inline styles. */
+@media print {
+  .opening .opening__view {
+    container-type: normal;
+    aspect-ratio: auto;
+  }
+  .opening .opening__words { position: static; }
+  .opening .opening__art {
+    position: static;
+    aspect-ratio: auto;
+  }
+  .opening .opening__stage {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    margin-top: 16px;
+  }
+  .opening__stage .opening__still {
+    opacity: 1 !important;
+    animation: none;
+  }
+  .opening__stage canvas,
+  .opening__brush,
+  .opening__brush-shadow { display: none; }
+}
