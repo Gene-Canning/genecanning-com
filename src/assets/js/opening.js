@@ -21,6 +21,9 @@ const HATCH = { scale: .6, firstRow: .036, rows: 13 }; // `scale` sizes the penc
 const CANVAS_MIN = 300;
 const CANVAS_MAX = 1600;
 const SMALL_TEXTURE_UP_TO = 1000;
+/* Phones show only half of the picture, so they get the small set and a smaller canvas. */
+const PHONE = '(max-width: 700px)';
+const PHONE_CANVAS_MAX = 1100;
 /* The stroke textures hold three strokes stacked, and are 1800 wide at full size. */
 const TEXTURE_STROKES = 3;
 /* One texture covers this many stroke widths when laid at its natural scale. */
@@ -59,6 +62,8 @@ const SLANT_SIN = Math.sin(SLANT);
 const ARM_IN = 1350; // on the opening's clock
 const ARRIVE_TIME = 620;
 const LEAVE_TIME = 560;
+const NARROW_PACE = .6; // faster where less of the picture shows, or the brush would look slow
+const SCROLL_PACE = 2.2; // and faster again once the visitor scrolls, to finish in time
 const STROKE_SKEWS = [-.1, .12, -.12, -.24];
 const strokeTime = (length) => 230 + 570 * length;
 const turnTime = (distance) => 170 + 560 * distance;
@@ -79,7 +84,8 @@ const CORE_WIDTH = .8;
 const DRY_TIME = .3;
 const DRY_CLEAR_AFTER = 1600; // milliseconds
 
-/* The picture also comes into colour as the page scrolls, in view heights. */
+/* Without its images the brush can't paint, so the picture comes into colour as the page
+   scrolls instead, in view heights. */
 const SCROLL_FILL_START = .03;
 const SCROLL_FILL_END = .35;
 
@@ -98,10 +104,18 @@ function createRandom(seed) {
   };
 }
 
-function loadImage(src) {
-  const img = new Image();
-  img.src = src;
-  return img;
+/* Unpacked in the background, ready to draw: unpacking at the first stroke would stop the brush. */
+async function loadPicture(src) {
+  try {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(response.status);
+    return await createImageBitmap(await response.blob());
+  } catch {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  }
 }
 
 /** True on a repeat visit in this tab's session, unless the visitor reloaded to watch again. */
@@ -257,8 +271,8 @@ function createOil(mask, maskContext, relief, reliefContext, textures) {
    */
   function laySweep(sweep, heightAt, wetAt) {
     const width = mask.width;
-    const textureWidth = textures.mask.naturalWidth;
-    const rowHeight = textures.mask.naturalHeight / TEXTURE_STROKES;
+    const textureWidth = textures.mask.width;
+    const rowHeight = textures.mask.height / TEXTURE_STROKES;
     const row = (sweep.index % TEXTURE_STROKES) * rowHeight;
     const textureLength = TEXTURE_LENGTH * sweep.band;
     const sw = Math.max(1, 2 / width / textureLength * textureWidth);
@@ -379,17 +393,24 @@ export function initOpening() {
 
   /* ---- Images. Small stages get the small set. ---- */
 
-  const small = stage.offsetWidth * Math.min(window.devicePixelRatio || 1, 2) <= SMALL_TEXTURE_UP_TO;
+  const small = window.matchMedia(PHONE).matches
+    || stage.offsetWidth * Math.min(window.devicePixelRatio || 1, 2) <= SMALL_TEXTURE_UP_TO;
   const sourceFor = (name) => root.dataset[small ? `${name}SrcSmall` : `${name}Src`];
-  const oilImg = loadImage(sourceFor('oil'));
-  const textures = { mask: null, relief: null };
+  const textures = { oil: null, mask: null, relief: null };
+  const load = (name) => loadPicture(sourceFor(name))
+    .then((picture) => { textures[name] = picture; })
+    .catch(() => {}); // the pencil drawing stays
+  load('oil');
 
   // Brush and stroke textures are only for motion, so reduced motion never downloads them.
+  let motionLoading = false;
   function loadMotionImages() {
-    textures.mask = loadImage(sourceFor('mask'));
-    textures.relief = loadImage(sourceFor('relief'));
+    motionLoading = true;
+    load('mask');
+    load('relief');
     brushImg.src = sourceFor('brush');
     brushShadow.firstElementChild.src = root.dataset.shadowSrc;
+    brushImg.decode().catch(() => {});
   }
   if (!reducedMotion()) loadMotionImages();
 
@@ -405,7 +426,7 @@ export function initOpening() {
 
   function resizeCanvases() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.round(clamp(stage.offsetWidth * ratio, CANVAS_MIN, CANVAS_MAX) / 2) * 2;
+    const width = Math.round(clamp(stage.offsetWidth * ratio, CANVAS_MIN, small ? PHONE_CANVAS_MAX : CANVAS_MAX) / 2) * 2;
     const height = Math.round(width * PICTURE_RATIO);
     if (oilMask.width === width && oilMask.height === height) return false;
     for (const canvas of canvases) {
@@ -552,10 +573,11 @@ export function initOpening() {
 
   const wrist = createSpring(.7, 2.3, .62);
   let armClock = -ARRIVE_TIME;
+  let pace = 0; // how fast the arm's clock runs; 0 until it starts
 
   /** One frame of the sweeps. Returns where the brush should be. */
-  function playSweeps(t, dt, ready, finished, viewBox, stageBox) {
-    // A repeat visit, or reduced motion: the finished picture, at once.
+  function playSweeps(armReady, dt, ready, finished, hurried, viewBox, stageBox) {
+    // A repeat visit, reduced motion, or the visitor has scrolled past it: the finished picture, at once.
     if (finished && oilFill < 1) {
       oilFill = 1;
       oil.dirty = true;
@@ -571,13 +593,17 @@ export function initOpening() {
       fitSweeps(left, right, stageBox);
       oil.clear();
     }
-    if (t > ARM_IN) armClock += dt * 1000;
+    if (armReady) {
+      const wanted = (1 + NARROW_PACE * (1 - (right - left))) * (hurried ? SCROLL_PACE : 1);
+      pace = pace ? lerp(pace, wanted, 1 - Math.exp(-dt * 7)) : wanted;
+      armClock += dt * 1000 * pace;
+    }
     sweepTo(Math.max(0, armClock), relay);
     if (sweepClock > sweepEnd + SPREAD_TIME) {
       oilFill = Math.min(1, oilFill + dt / SWEEP_FINISH);
       oil.dirty = true;
     }
-    if (t < ARM_IN || armClock >= sweepEnd + LEAVE_TIME) return { op: 0 };
+    if (!armReady || armClock >= sweepEnd + LEAVE_TIME) return { op: 0 };
 
     // The wrist leads: it turns towards the next move a moment before the tip gets there.
     // Pulling right, the handle leans over ahead; pushing back left, it stands up.
@@ -670,6 +696,7 @@ export function initOpening() {
 
   let start = 0; // when the drawing was ready
   let skip = 0; // when the visitor first did something
+  let passed = false; // scrolled out of sight, so there is no point in painting on
 
   // Any input finishes the drawing at once.
   for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'scroll']) {
@@ -690,8 +717,8 @@ export function initOpening() {
 
     const calm = reducedMotion();
     // The visitor can switch reduced motion off while the page is open.
-    if (!calm && !textures.mask) loadMotionImages();
-    const texturesReady = isLoaded(textures.mask) && isLoaded(textures.relief) && isLoaded(oilImg);
+    if (!calm && !motionLoading) loadMotionImages();
+    const texturesReady = textures.mask && textures.relief && textures.oil && isLoaded(brushImg);
 
     // A repeat visit starts the clock after the intro has finished, picture painted.
     if (isLoaded(still) && !start) {
@@ -720,11 +747,13 @@ export function initOpening() {
       }
     }
 
-    Object.assign(pose, playSweeps(t, dt, Boolean(start) && texturesReady, calm || seen, viewBox, stageBox));
-    if (oilFill >= 1) pose.op = 0;
+    // Scrolling never takes over from the brush: it only makes the arm quicker.
+    const armReady = start > 0 && (t > ARM_IN || skip > 0);
+    Object.assign(pose, playSweeps(armReady, dt, Boolean(start && texturesReady), calm || seen || passed,
+      window.scrollY > 12, viewBox, stageBox));
     drawBrush(stageBox, dt);
 
-    const scrollFill = span(scrolled, SCROLL_FILL_START, SCROLL_FILL_END);
+    const scrollFill = texturesReady ? 0 : span(scrolled, SCROLL_FILL_START, SCROLL_FILL_END);
     if (scrollFill > oilFill) {
       oilFill = scrollFill;
       oil.dirty = true;
@@ -735,9 +764,9 @@ export function initOpening() {
       penDirty = false;
       paintThroughMask(pencilContext, still, pencilMask, penFill);
     }
-    if (oil.dirty && isLoaded(oilImg)) {
+    if (oil.dirty && textures.oil) {
       oil.dirty = false;
-      paintThroughMask(oilContext, oilImg, oilMask, oilFill, oilRelief);
+      paintThroughMask(oilContext, textures.oil, oilMask, oilFill, oilRelief);
     }
   }
 
@@ -759,6 +788,7 @@ export function initOpening() {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       onScreen = entries[entries.length - 1].isIntersecting;
+      if (!onScreen && start) passed = true;
       sync();
     }).observe(root);
   }
