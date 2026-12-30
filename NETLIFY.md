@@ -1,6 +1,6 @@
 # Connect this repo to Netlify
 
-Repo: https://github.com/matuskliment/genecanning-com
+Repo: https://github.com/Gene-Canning/genecanning-com
 
 1. [Netlify](https://app.netlify.com) → **Add new site** → **Import an existing project** → GitHub → `genecanning-com`.
 2. Build settings (from `netlify.toml`):
