@@ -31,9 +31,15 @@
         const error = form.querySelector('[data-gc-form-error]');
         const button = form.querySelector('button[type="submit"]');
         if (error) error.hidden = true;
-        if (button) button.disabled = true;
+        // Netlify silently drops a message with this field filled, so stop here instead.
+        // Emptying it lets a person whose browser autofilled it send on the second try.
         const honeypot = form.querySelector('[name="bot-field"]');
-        if (honeypot) honeypot.value = '';
+        if (honeypot && honeypot.value) {
+          honeypot.value = '';
+          if (error) error.hidden = false;
+          return;
+        }
+        if (button) button.disabled = true;
         const from = location.pathname + location.search;
         try {
           const res = await fetch('/__forms', {
