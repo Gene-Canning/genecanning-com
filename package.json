@@ -8,7 +8,6 @@
     "palettes": "node scripts/build-palettes.mjs",
     "build": "npm run palettes && eleventy",
     "start": "eleventy --serve",
-    "extract": "node scripts/extract-content.mjs",
     "migrate:cms": "node scripts/migrate-to-cms-content.mjs",
     "normalize:images": "node scripts/normalize-cms-images.mjs",
     "qa": "node scripts/qa-urls.mjs"
@@ -16,9 +15,7 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.1.7",
     "@11ty/eleventy-img": "^7.1.1",
-    "cheerio": "^1.2.0",
     "markdown-it": "^15.0.3",
-    "netlify-cli": "^18.0.4",
     "netlify-plugin-cache": "^1.0.3",
     "sharp": "^0.35.5"
   },

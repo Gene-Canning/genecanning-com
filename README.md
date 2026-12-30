@@ -11,15 +11,6 @@ npm start         # local preview at http://localhost:8080
 npm run qa        # confirm every mirror URL exists in _site
 ```
 
-Optional legacy mirror re-parse:
-
-```bash
-npm run extract   # writes into src/_data (legacy); then npm run migrate:cms
-npm run migrate:cms
-```
-
-Mirror path used by the extract script: `/Users/matuskliment/www.genecanning.com`
-
 ## Pages CMS
 
 1. Open the GitHub repo in [app.pagescms.org](https://app.pagescms.org) (GitHub App already connected).
