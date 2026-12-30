@@ -3,6 +3,11 @@ media:
   output: /img-source
   extensions: [jpg, jpeg, png, webp, gif]
   rename: safe
+  # A new photo isn't on the site until something uses it, so the upload alone
+  # doesn't publish. Replacing or deleting a photo still does.
+  commit:
+    templates:
+      create: "Create {path} (via Pages CMS) [skip netlify]"
 
 settings:
   content:
