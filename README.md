@@ -28,7 +28,7 @@ Mirror path used by the extract script: `/Users/matuskliment/www.genecanning.com
 
 ### Editor workflow
 
-Gene has a short version of this inside Pages CMS, under **How to** at the top of the left panel. The text is in `docs/how-to/` and is not part of the website. Update it when labels in `.pages.yml` change.
+Gene has a short version of this inside Pages CMS, under **How to** at the top of the left panel. It starts with a video, which is unlisted on YouTube and not kept in this repo. The text is in `docs/how-to/` and is not part of the website. Update it when labels in `.pages.yml` change.
 
 Below **How to**, the left panel has three sections. **Manage Paintings & Prints** is for day-to-day work on art. **Manage Blog & Events** holds posts and events. **Manage Other Pages** holds the rest, still named like the website menu.
 

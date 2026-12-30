@@ -194,6 +194,24 @@ content:
     label: How to
     type: group
     items:
+      - name: how_to_video
+        label: Watch the video
+        type: file
+        path: docs/how-to/watch-the-video.md
+        icon: HelpCircle
+        operations:
+          delete: false
+        fields:
+          - name: body
+            label: false
+            type: rich-text
+            options:
+              switcher: false
+              media: false
+              html:
+                embeds:
+                  providers: [youtube]
+
       - name: how_to_add_painting
         label: Add a painting
         type: file
