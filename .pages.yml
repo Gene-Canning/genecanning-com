@@ -210,6 +210,9 @@ content:
           - name: body
             label: false
             type: rich-text
+            # Links inside the box don't open, and Pages CMS blocks full screen
+            # and YouTube's own buttons in the player. This link does open.
+            description: "**[Watch it full screen on YouTube](https://www.youtube.com/watch?v=szKMafXJFBA)** (opens in a new tab)"
             options:
               switcher: false
               media: false
